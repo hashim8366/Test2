@@ -1,0 +1,569 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قصة النبي يوسف (ع) - للأطفال</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Tajawal -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- html2pdf for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- PptxGenJS for PowerPoint Export -->
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/libs/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f0fdf4; /* Light green background */
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Toolbar Styles */
+        .toolbar {
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+        }
+
+        /* Presentation Container */
+        .presentation-container {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            overflow: hidden;
+        }
+
+        /* Aspect Ratio Screen (16:9) */
+        .screen {
+            width: 100%;
+            max-width: 1100px;
+            aspect-ratio: 16 / 9;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Individual Slide */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease-in-out, visibility 0.5s;
+            padding: 3rem;
+            box-sizing: border-box;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Export Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.2rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        
+        .btn-pdf { background-color: #ef4444; color: white; }
+        .btn-pdf:hover { background-color: #dc2626; transform: translateY(-2px); }
+        
+        .btn-pptx { background-color: #f97316; color: white; }
+        .btn-pptx:hover { background-color: #ea580c; transform: translateY(-2px); }
+
+        /* Navigation Controls */
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            z-index: 10;
+        }
+
+        .nav-btn {
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #4b5563;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .nav-btn:hover { background-color: #3b82f6; color: white; transform: scale(1.1); }
+        .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; background-color: #e5e7eb; color: #9ca3af; transform: none; }
+
+        .slide-counter {
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        /* Print Container (Hidden by default, used for PDF export) */
+        #print-container {
+            display: none;
+        }
+
+        /* Loader Overlay */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+            font-size: 1.5rem;
+            color: #3b82f6;
+            font-weight: bold;
+        }
+
+        .spinner {
+            border: 8px solid #f3f3f3; border-top: 8px solid #3b82f6;
+            border-radius: 50%; width: 60px; height: 60px;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <span id="loader-text">جاري التجهيز...</span>
+    </div>
+
+    <!-- Top Toolbar -->
+    <header class="toolbar">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-book-open text-3xl text-blue-500"></i>
+            <h1 class="text-2xl font-black text-gray-800 tracking-wide">حكايات الأنبياء</h1>
+        </div>
+        <div class="flex gap-4">
+            <button class="btn btn-pdf" onclick="exportToPDF()">
+                <i class="fa-solid fa-file-pdf"></i> تحميل كـ PDF
+            </button>
+            <button class="btn btn-pptx" onclick="exportToPPTX()">
+                <i class="fa-solid fa-file-powerpoint"></i> تحميل كـ PowerPoint
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Presentation Area -->
+    <main class="presentation-container">
+        <div class="screen" id="slides-container">
+            <!-- Slide 1: Title -->
+            <div class="slide active bg-gradient-to-br from-blue-100 to-purple-100" data-bg="F3E8FF">
+                <i class="fa-solid fa-star text-yellow-400 text-6xl mb-6 animate-pulse"></i>
+                <h2 class="text-5xl font-black text-purple-800 mb-4 text-center leading-tight">قصة النبي يوسف (ع)</h2>
+                <p class="text-2xl text-purple-600 font-bold mb-8">أجمل القصص للأطفال الصغار</p>
+                <div class="flex gap-4 text-purple-400 text-4xl">
+                    <i class="fa-solid fa-moon"></i>
+                    <i class="fa-solid fa-sun"></i>
+                </div>
+            </div>
+
+            <!-- Slide 2: In Aziz Palace -->
+            <div class="slide bg-gradient-to-bl from-orange-50 to-yellow-100" data-bg="FEF3C7">
+                <div class="flex w-full h-full items-center">
+                    <div class="w-1/2 pr-8">
+                        <h2 class="text-4xl font-bold text-orange-600 mb-6">الوصول إلى قصر العزيز</h2>
+                        <p class="text-2xl text-gray-700 leading-relaxed">
+                            بعد أن أنقذه المسافرون من البئر، أخذوا يوسف إلى مصر وباعوه. اشتراه "عزيز مصر" (الوزير)، وطلب من زوجته "زليخا" أن تعتني به. عاش يوسف في القصر وكبر ليصبح شاباً طيباً وجميلاً جداً.
+                        </p>
+                    </div>
+                    <div class="w-1/2 flex justify-center text-8xl text-orange-400 drop-shadow-lg">
+                        <i class="fa-solid fa-vihara"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Zuleikha -->
+            <div class="slide bg-gradient-to-tr from-pink-50 to-rose-100" data-bg="FFE4E6">
+                <h2 class="text-4xl font-bold text-rose-600 mb-8">عصمة النبي ورفض الخطأ</h2>
+                <div class="bg-white/60 p-8 rounded-3xl shadow-lg w-full max-w-4xl text-center border-4 border-white">
+                    <p class="text-2xl text-gray-700 leading-relaxed mb-6">
+                        عندما كبر يوسف، أعجبت زليخا بجماله كثيراً. في يوم من الأيام، أغلقت الأبواب وطلبت منه أن يعصي الله ويخون الأمانة. لكن يوسف (ع) نبي معصوم، يمتلك قلباً نقياً، فهرب منها وقال: "معاذ الله!". 
+                    </p>
+                    <i class="fa-solid fa-shield-heart text-6xl text-rose-400"></i>
+                </div>
+            </div>
+
+            <!-- Slide 4: Women of the city -->
+            <div class="slide bg-gradient-to-br from-green-50 to-emerald-100" data-bg="D1FAE5">
+                <div class="flex w-full h-full items-center flex-row-reverse">
+                    <div class="w-1/2 pl-8">
+                        <h2 class="text-4xl font-bold text-emerald-700 mb-6">مكيدة النساء</h2>
+                        <p class="text-2xl text-gray-700 leading-relaxed mb-4">
+                            سمعت نساء المدينة بما حدث، فدعتهن زليخا لحفلة وأعطت كل واحدة سكيناً لتقطيع الفاكهة. عندما دخل يوسف، انبهرن بجماله ونسين أنفسهن!
+                        </p>
+                        <p class="text-2xl text-emerald-600 font-bold">
+                            هنا، اختار يوسف شيئاً عظيماً: قال يارب، السجن أحب إلي مما يدعونني إليه!
+                        </p>
+                    </div>
+                    <div class="w-1/2 flex justify-center text-8xl text-emerald-500 drop-shadow-lg">
+                        <i class="fa-solid fa-apple-whole"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Prison -->
+            <div class="slide bg-gradient-to-t from-slate-200 to-gray-100" data-bg="F3F4F6">
+                <h2 class="text-4xl font-bold text-slate-700 mb-8">يوسف في السجن</h2>
+                <div class="flex gap-8 w-full max-w-5xl">
+                    <div class="bg-white p-6 rounded-2xl shadow w-1/2 text-center border-t-8 border-slate-500">
+                        <i class="fa-solid fa-dungeon text-5xl text-slate-400 mb-4"></i>
+                        <p class="text-xl text-gray-600">دخل السجن وهو بريء، لكنه لم ييأس.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow w-1/2 text-center border-t-8 border-blue-500">
+                        <i class="fa-solid fa-hands-praying text-5xl text-blue-400 mb-4"></i>
+                        <p class="text-xl text-gray-600">جعل من السجن مكاناً للعبادة والدعوة إلى الله، وكان يساعد المساجين.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Companions dreams -->
+            <div class="slide bg-gradient-to-r from-cyan-50 to-blue-100" data-bg="E0F2FE">
+                <div class="flex w-full h-full items-center">
+                    <div class="w-1/2 pr-8">
+                        <h2 class="text-4xl font-bold text-blue-700 mb-6">أحلام رفقاء السجن</h2>
+                        <p class="text-2xl text-gray-700 leading-relaxed mb-4">
+                            في السجن، التقى برجلين، رأى كل منهما حلماً: الأول يعصر العنب، والثاني يحمل خبزاً وتأكل الطيور منه.
+                        </p>
+                        <p class="text-2xl text-gray-700 leading-relaxed">
+                            فسر يوسف أحلامهما: الأول سيخرج ويعود ساقياً للملك، والثاني سيُعدم. وطلب من الساقي أن يذكره عند الملك ليخرجه.
+                        </p>
+                    </div>
+                    <div class="w-1/2 flex justify-center text-8xl text-blue-400 gap-8">
+                        <i class="fa-solid fa-wine-glass"></i>
+                        <i class="fa-solid fa-bread-slice"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Forgotten -->
+            <div class="slide bg-gradient-to-b from-purple-50 to-indigo-100" data-bg="E0E7FF">
+                <h2 class="text-4xl font-bold text-indigo-700 mb-8">الساقي ينسى يوسف</h2>
+                <div class="text-center bg-white/70 p-10 rounded-full border-4 border-indigo-200">
+                    <i class="fa-regular fa-clock text-7xl text-indigo-400 mb-6 animate-spin-slow"></i>
+                    <p class="text-3xl text-gray-700 font-bold max-w-2xl mx-auto leading-relaxed">
+                        خرج الساقي من السجن كما قال يوسف. لكن الشيطان أنساه أن يخبر الملك عن يوسف المظلوم. فبقي يوسف في السجن لعدة سنوات أخرى، صابراً ومحتسباً.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 8: The King's Dream -->
+            <div class="slide bg-gradient-to-br from-amber-50 to-yellow-200" data-bg="FEF08A">
+                <div class="flex w-full h-full items-center flex-row-reverse">
+                    <div class="w-1/2 pl-8">
+                        <h2 class="text-4xl font-bold text-amber-700 mb-6">حلم الملك وعجز الكهنة</h2>
+                        <p class="text-2xl text-gray-800 leading-relaxed mb-4">
+                            رأى الملك حلماً غريباً: 7 بقرات سمينات تأكلهن 7 بقرات نحيفات. جمع الملك السحرة والكهنة لتفسير الحلم.
+                        </p>
+                        <p class="text-2xl text-red-600 font-bold bg-white/50 p-4 rounded-xl">
+                            عجز الكهنة جميعاً! وقالوا للملك: "إنها أضغاث أحلام (أحلام مختلطة لا معنى لها)".
+                        </p>
+                    </div>
+                    <div class="w-1/2 flex justify-center text-8xl text-amber-500">
+                        <i class="fa-solid fa-crown mb-8 block text-center w-full"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Yusuf interprets -->
+            <div class="slide bg-gradient-to-tr from-teal-50 to-emerald-200" data-bg="A7F3D0">
+                <h2 class="text-4xl font-bold text-teal-800 mb-8 text-center">يوسف ينقذ مصر</h2>
+                <div class="bg-white p-8 rounded-3xl shadow-lg w-full max-w-4xl text-center border-4 border-teal-500">
+                    <i class="fa-solid fa-wheat-awn text-6xl text-yellow-500 mb-6"></i>
+                    <p class="text-2xl text-gray-700 leading-relaxed">
+                        تذكر الساقي أخيراً يوسف! استدعى الملك يوسف من السجن، ففسر الحلم: مصر ستمر بـ 7 سنوات من الخير، تليها 7 سنوات من الجوع. ووضع لهم خطة ذكية لتخزين القمح والنجاة من المجاعة.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 10: Aziz of Egypt -->
+            <div class="slide bg-gradient-to-bl from-orange-100 to-amber-200" data-bg="FDE68A">
+                <div class="flex w-full h-full items-center">
+                    <div class="w-1/2 pr-8">
+                        <h2 class="text-4xl font-bold text-orange-800 mb-6">عزيز مصر والتسامح العظيم</h2>
+                        <p class="text-2xl text-gray-800 leading-relaxed mb-4">
+                            أعجب الملك بحكمة يوسف، فجعله "عزيز مصر" (وزيراً كبيراً). وجاء إخوته من فلسطين يشترون الطعام لأن الجوع وصل إليهم.
+                        </p>
+                        <p class="text-2xl text-orange-700 font-bold">
+                            عرفهم يوسف ولم يعرفوه. لكنه بقلب النبي الرحيم، سامحهم ولم يعاقبهم على ما فعلوه به صغيراً.
+                        </p>
+                    </div>
+                    <div class="w-1/2 flex justify-center text-8xl text-orange-500 gap-4">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                        <i class="fa-solid fa-handshake-angle"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: The Shirt -->
+            <div class="slide bg-gradient-to-t from-sky-100 to-blue-200" data-bg="BAE6FD">
+                <h2 class="text-4xl font-bold text-sky-800 mb-8 text-center">قميص المعجزة</h2>
+                <div class="flex gap-8 w-full max-w-5xl">
+                    <div class="bg-white/80 p-8 rounded-2xl shadow w-full text-center border-4 border-sky-300">
+                        <i class="fa-solid fa-shirt text-6xl text-sky-500 mb-6"></i>
+                        <p class="text-3xl text-gray-700 leading-relaxed">
+                            أعطى يوسف إخوته قميصه، وطلب منهم أن يلقوه على وجه أبيه يعقوب الذي فقد بصره من كثرة البكاء. وبمجرد أن شم يعقوب رائحة القميص ولمسه، عاد إليه بصره بمعجزة من الله!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: Happy Ending -->
+            <div class="slide bg-gradient-to-br from-fuchsia-100 to-pink-200" data-bg="FBCFE8">
+                <i class="fa-solid fa-heart text-pink-500 text-7xl mb-6 animate-bounce"></i>
+                <h2 class="text-5xl font-black text-fuchsia-800 mb-6 text-center leading-tight">النهاية السعيدة</h2>
+                <p class="text-3xl text-gray-800 font-bold mb-4 text-center max-w-3xl leading-relaxed">
+                    جاء يعقوب وعائلته إلى مصر. وسجدوا جميعاً ليوسف تحيةً له.
+                </p>
+                <p class="text-2xl text-fuchsia-700 text-center bg-white p-4 rounded-xl font-bold shadow-md">
+                    وهكذا تحقق حلم يوسف القديم، وعرفنا أن الله ينصر الصابرين الصادقين.
+                </p>
+            </div>
+
+            <!-- Navigation Controls Overlay -->
+            <div class="controls">
+                <button class="nav-btn" id="prev-btn" onclick="prevSlide()" title="السابق">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <div class="slide-counter" id="counter">1 / 12</div>
+                <button class="nav-btn" id="next-btn" onclick="nextSlide()" title="التالي">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Hidden Container for PDF Export (Will be populated by JS) -->
+    <div id="print-wrapper" style="display: none;">
+        <div id="pdf-content" style="width: 1100px; font-family: 'Tajawal', sans-serif;">
+            <!-- Clones will go here -->
+        </div>
+    </div>
+
+    <script>
+        // --- Presentation Logic ---
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const counter = document.getElementById('counter');
+        let currentSlide = 0;
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            
+            counter.innerText = `${currentSlide + 1} / ${slides.length}`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                nextSlide(); // In RTL, Left arrow goes to next slide
+            } else if (e.key === 'ArrowRight') {
+                prevSlide(); // In RTL, Right arrow goes to prev slide
+            } else if (e.key === ' ') {
+                nextSlide();
+                e.preventDefault();
+            }
+        });
+
+        // Initialize presentation
+        updateSlides();
+
+        // --- Export Logic ---
+        const loader = document.getElementById('loader');
+        const loaderText = document.getElementById('loader-text');
+
+        function showLoader(text) {
+            loaderText.innerText = text;
+            loader.style.display = 'flex';
+        }
+
+        function hideLoader() {
+            loader.style.display = 'none';
+        }
+
+        // Export to PDF
+        async function exportToPDF() {
+            showLoader("جاري تجهيز ملف PDF...");
+            
+            // Prepare PDF container
+            const pdfContainer = document.getElementById('pdf-content');
+            pdfContainer.innerHTML = ''; // Clear previous
+
+            slides.forEach(slide => {
+                const clone = slide.cloneNode(true);
+                // Modify styles for static print format
+                clone.style.position = 'relative';
+                clone.style.opacity = '1';
+                clone.style.visibility = 'visible';
+                clone.style.height = '618px'; // approx 16:9 for 1100px width
+                clone.style.marginBottom = '20px';
+                clone.style.borderRadius = '0px'; // better for PDF pages
+                clone.style.pageBreakAfter = 'always';
+                // Remove nav buttons from clones if any exist inside
+                const controls = clone.querySelector('.controls');
+                if(controls) controls.remove();
+                
+                pdfContainer.appendChild(clone);
+            });
+
+            document.getElementById('print-wrapper').style.display = 'block';
+
+            const opt = {
+                margin:       [0, 0],
+                filename:     'قصة_يوسف_ع.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false, windowWidth: 1100 },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+            };
+
+            try {
+                await html2pdf().set(opt).from(pdfContainer).save();
+            } catch (err) {
+                console.error("PDF Export Error:", err);
+                alert("حدث خطأ أثناء تصدير PDF.");
+            } finally {
+                document.getElementById('print-wrapper').style.display = 'none';
+                hideLoader();
+            }
+        }
+
+        // Export to PPTX
+        function exportToPPTX() {
+            showLoader("جاري تجهيز ملف PowerPoint...");
+            
+            // Allow UI to update before heavy JS processing
+            setTimeout(() => {
+                try {
+                    let pptx = new PptxGenJS();
+                    pptx.layout = 'LAYOUT_16x9';
+                    pptx.rtlMode = true; // Enable RTL globally
+
+                    slides.forEach((slide) => {
+                        let pptSlide = pptx.addSlide();
+                        
+                        // Extract background color from data attribute
+                        let bgColor = slide.getAttribute('data-bg') || "FFFFFF";
+                        pptSlide.background = { color: bgColor };
+
+                        // Extract main heading (h2)
+                        let titleEl = slide.querySelector('h2');
+                        if (titleEl) {
+                            pptSlide.addText(titleEl.innerText, {
+                                x: 0.5, y: 0.5, w: '90%', h: 1.5,
+                                fontSize: 44, color: '333333', align: 'center', bold: true, isTextBox: true, rtlMode: true
+                            });
+                        }
+
+                        // Extract paragraphs (p)
+                        let paragraphs = slide.querySelectorAll('p');
+                        if (paragraphs.length > 0) {
+                            let textArr = Array.from(paragraphs).map(p => ({ text: p.innerText, options: { breakLine: true } }));
+                            
+                            pptSlide.addText(textArr, {
+                                x: 1, y: 2.2, w: '80%', h: 4,
+                                fontSize: 24, color: '555555', align: 'right', isTextBox: true, rtlMode: true, lineSpacing: 35
+                            });
+                        }
+                    });
+
+                    pptx.writeFile({ fileName: 'قصة_يوسف_ع.pptx' })
+                        .then(() => hideLoader())
+                        .catch((err) => {
+                            console.error(err);
+                            alert("حدث خطأ أثناء التصدير.");
+                            hideLoader();
+                        });
+                } catch(e) {
+                    console.error("PPTX Generation error:", e);
+                    alert("حدث خطأ غير متوقع.");
+                    hideLoader();
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
+
